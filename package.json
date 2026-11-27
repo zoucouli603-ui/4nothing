@@ -1,0 +1,21 @@
+{
+  "name": "4nothing",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "images": "node scripts/prepare-images.mjs",
+    "seo-check": "node scripts/seo-check.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/archivo": "^5.3.0",
+    "astro": "^7.4.13"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

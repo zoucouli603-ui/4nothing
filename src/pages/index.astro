@@ -1,0 +1,239 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import StoreMap from '../components/StoreMap.astro';
+import { photo } from '../data/images';
+import { CATEGORIES, PRODUITS, produit } from '../data/products';
+import { SHOP, formatPrix, lienWhatsApp } from '../config';
+import { boutiqueLd } from '../data/seo';
+
+const hero = photo('hero-graffiti-quartzip');
+const hero2 = photo('pent-coat-short-beige-tapis');
+const ambiance = photo('interieur-duo-cadre-flou');
+const detail = photo('detail-tee-marron-broderie');
+const detailSac = photo('detail-sac-brode');
+
+const imagesCat: Record<string, string> = {
+  't-shirts': 'soir-duo-bordeaux-pied',
+  hauts: 'graffiti-duo-noir-buste',
+  bas: 'jogging-noir-packshot',
+  ensembles: 'pent-coat-short-beige-tapis',
+  claquettes: 'claquettes-dessus',
+};
+const prixMin = (cat: string) => Math.min(...PRODUITS.filter((p) => p.categorie === cat).map((p) => p.prix));
+
+const tee = produit('t-shirt-for-nothing');
+const vedettes = [
+  { produit: tee, variante: tee.variantes.find((v) => v.id === 'noir')! },
+  { produit: produit('pent-coat-short'), variante: produit('pent-coat-short').variantes[0] },
+  { produit: tee, variante: tee.variantes.find((v) => v.id === 'bordeaux')! },
+  { produit: produit('polo-shirt'), variante: produit('polo-shirt').variantes[0] },
+];
+const looks = ['graffiti-duo-noir-pied', 'graffiti-femme-tee-noir', 'graffiti-duo-bleus'].map(photo);
+
+const jsonLd = [
+  boutiqueLd(),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: '4NOTHING',
+    alternateName: '4Nothing Bamako',
+    url: SHOP.site,
+    inLanguage: 'fr',
+    publisher: { '@id': new URL('/#boutique', SHOP.site).href },
+  },
+];
+---
+
+<Layout
+  title="4NOTHING Bamako – Streetwear Mali brodé FOR NOTHING"
+  description="4NOTHING Bamako, streetwear Mali brodé : T-shirts FOR NOTHING dès 20 000 F, polo shirts, joggings, pent coats, claquettes. Commande en 2 minutes sur WhatsApp."
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="hero__media">
+      <Picture src={hero.src} alt={hero.alt} widths={[480, 720, 854]} sizes="(min-width: 900px) 34vw, 100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+    </div>
+    <div class="hero__media hero__media--2">
+      <Picture src={hero2.src} alt={hero2.alt} widths={[480, 720, 960]} sizes="34vw" formats={['avif', 'webp']} loading="lazy" />
+    </div>
+    <div class="hero__text">
+      <p class="eyebrow">4NOTHING · {SHOP.ville}</p>
+      <h1>For<br />nothing</h1>
+      <div class="slogan" aria-label="Fufalaki to the world — from Mali to the world">
+        <p class="slogan__main display" aria-hidden="true">
+          {'FUFALAKI TO THE WORLD'.split(' ').map((m, i) => <span style={`--i:${i}`}>{m}</span>)}
+        </p>
+        <div class="slogan__ticker" aria-hidden="true">
+          <div class="slogan__track">
+            {Array.from({ length: 2 }).map(() => (
+              <span class="slogan__run">
+                {Array.from({ length: 3 }).map(() => (
+                  <>
+                    <span>From Mali to the world</span><i></i><span>Fufalaki to the world</span><i></i>
+                  </>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p class="hero__lead">Le cœur brodé, le reste à ta façon. Streetwear 4NOTHING, commandé en deux minutes sur WhatsApp.</p>
+      <div class="hero__cta">
+        <a class="btn btn--red" href="/catalogue/">Voir la collection</a>
+        <a class="btn btn--ghost" href="/lookbook/">Lookbook</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="cats">
+    <div class="sec-head">
+      <h2 id="cats">La collection</h2>
+      <a class="link-arrow" href="/catalogue/">Tout voir</a>
+    </div>
+    <div class="cats">
+      {CATEGORIES.map((c) => {
+        const ph = photo(imagesCat[c.id]);
+        return (
+          <a class="cat" href={`/catalogue/?cat=${c.id}`}>
+            <div class:list={['media', { 'media--packshot': ph.packshot }]}>
+              <Picture src={ph.src} alt="" widths={[320, 480]} sizes="(min-width: 900px) 20vw, 60vw" formats={['avif', 'webp']} loading="lazy" />
+            </div>
+            <span class="cat__name">{c.nom}</span>
+            <span class="cat__price muted">dès {formatPrix(prixMin(c.id))}</span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="wrap section section--tight" aria-labelledby="new">
+    <div class="sec-head">
+      <h2 id="new">À la une</h2>
+    </div>
+    <div class="grid4">
+      {vedettes.map((v) => <ProductCard produit={v.produit} variante={v.variante} />)}
+    </div>
+  </section>
+
+  <section class="band" aria-label="Ambiance">
+    <Picture src={ambiance.src} alt={ambiance.alt} widths={[640, 854]} sizes="100vw" formats={['avif', 'webp']} loading="lazy" class="band__img" />
+    <div class="band__text wrap">
+      <p class="display band__quote">Brodé ici.<br />Porté partout.</p>
+    </div>
+  </section>
+
+  <section class="wrap section craft" aria-labelledby="craft">
+    <div class="craft__imgs">
+      <div class="media"><Picture src={detail.src} alt={detail.alt} widths={[400, 640]} sizes="(min-width: 900px) 25vw, 50vw" formats={['avif', 'webp']} loading="lazy" /></div>
+      <div class="media"><Picture src={detailSac.src} alt={detailSac.alt} widths={[400, 640]} sizes="(min-width: 900px) 25vw, 50vw" formats={['avif', 'webp']} loading="lazy" /></div>
+    </div>
+    <div class="craft__text">
+      <p class="eyebrow">Le détail</p>
+      <h2 id="craft">Le cœur, brodé</h2>
+      <p class="muted">Chaque pièce porte le logo FOR NOTHING brodé : le cœur rouge, le dollar, le lettrage en cercle et l'arabesque. Pas un transfert qui part au lavage.</p>
+    </div>
+  </section>
+
+  <section class="wrap section section--tight" aria-labelledby="look">
+    <div class="sec-head">
+      <h2 id="look">Lookbook</h2>
+      <a class="link-arrow" href="/lookbook/">Voir le lookbook</a>
+    </div>
+    <div class="looks">
+      {looks.map((l) => (
+        <a href="/lookbook/#graffiti" class="media"><Picture src={l.src} alt={l.alt} widths={[400, 640]} sizes="(min-width: 900px) 33vw, 70vw" formats={['avif', 'webp']} loading="lazy" /></a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section how" aria-labelledby="how">
+    <h2 id="how">Commander</h2>
+    <ol class="steps">
+      <li><span class="display">01</span><h3>Choisis</h3><p class="muted">Ton article, ta couleur, ta taille (S à XXL, pointures 40 à 45 pour les claquettes).</p></li>
+      <li><span class="display">02</span><h3>Panier</h3><p class="muted">Ajoute autant de pièces que tu veux. Le total s'affiche en francs CFA.</p></li>
+      <li><span class="display">03</span><h3>WhatsApp</h3><p class="muted">Un bouton ouvre WhatsApp avec ta commande déjà écrite. On confirme et on te livre à {SHOP.ville}.</p></li>
+    </ol>
+    <a class="btn btn--ghost" href={lienWhatsApp('Salut 4NOTHING ! J’ai une question :')} target="_blank" rel="noopener">Une question ? {SHOP.whatsappAffiche}</a>
+  </section>
+
+  <StoreMap />
+</Layout>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; overflow: hidden; }
+  .hero__text { min-width: 0; }
+  .hero__media { grid-area: 1 / 1; height: calc(100svh - var(--header-h) - 44px); min-height: 520px; max-height: 900px; }
+  .hero__media :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .hero__media :global(picture) { display: block; height: 100%; }
+  .hero__media--2 { display: none; }
+  .hero__text { grid-area: 1 / 1; align-self: end; padding: 120px var(--gutter) 28px; background: linear-gradient(to top, rgba(10, 10, 10, 0.95) 30%, rgba(10, 10, 10, 0)); }
+  .hero__text h1 { margin-top: 10px; }
+  .hero__lead { margin-top: 14px; max-width: 34ch; }
+
+  /* Slogan : mots qui montent un par un, puis bandeau défilant en continu */
+  .slogan { margin-top: 14px; min-width: 0; }
+  .slogan__main { display: flex; flex-wrap: wrap; gap: 0 0.28em; font-size: clamp(1.35rem, 5.6vw, 2rem); color: var(--red); overflow: hidden; }
+  .slogan__main span { display: inline-block; animation: mot 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.35s + var(--i) * 0.12s); }
+  @keyframes mot { from { transform: translateY(110%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .slogan__ticker { margin-top: 10px; overflow: hidden; border-block: 1px solid rgba(242, 239, 234, 0.25); padding-block: 7px; animation: apparait 0.8s ease-out 0.9s both; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  @keyframes apparait { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .slogan__track { display: flex; width: max-content; animation: defile 22s linear infinite; }
+  .slogan__run { display: flex; align-items: center; flex: none; }
+  .slogan__run span { font: 600 0.72rem/1 var(--font-body); letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; padding-inline: 14px; }
+  .slogan__run i { width: 7px; height: 7px; background: var(--red); transform: rotate(45deg); flex: none; }
+  @keyframes defile { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .slogan__main span, .slogan__ticker { animation: none; }
+    .slogan__track { animation: none; }
+  }
+  .hero__cta { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .hero__cta .btn { flex: 1 1 160px; }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hero__media { grid-area: auto; height: calc(100svh - var(--header-h)); max-height: 860px; }
+    .hero__media--2 { display: block; }
+    .hero__text { grid-area: 1 / 1; grid-row: 1; order: -1; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; background: none; padding: 48px var(--gutter); }
+    .hero__media:not(.hero__media--2) { grid-column: 2; grid-row: 1; }
+    .hero__media--2 { grid-column: 3; grid-row: 1; }
+  }
+
+  .section--tight { padding-top: 0; }
+  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 24px; }
+
+  .cats { display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat { scroll-snap-align: start; text-decoration: none; }
+  .cat__name { display: block; font-family: var(--font-display); text-transform: uppercase; font-size: 1.5rem; margin-top: 10px; }
+  .cat__price { font-size: 0.85rem; }
+  .cat:hover .cat__name { color: var(--red); }
+  @media (min-width: 900px) { .cats { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); margin: 0; padding: 0; overflow: visible; } }
+
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 12px; }
+  @media (min-width: 900px) { .grid4 { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+
+  .band { position: relative; display: grid; }
+  .band > :global(picture) { grid-area: 1 / 1; }
+  .band :global(.band__img) { width: 100%; height: 70svh; max-height: 720px; object-fit: cover; }
+  .band__text { grid-area: 1 / 1; align-self: end; padding-bottom: 32px; }
+  .band__quote { font-size: clamp(2.6rem, 10vw, 6rem); color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5); }
+
+  .craft { display: grid; gap: 28px; }
+  .craft__imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .craft__text h2 { margin: 10px 0 16px; }
+  .craft__text p { max-width: 46ch; }
+  @media (min-width: 900px) { .craft { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 64px; } }
+
+  .looks { display: grid; grid-auto-flow: column; grid-auto-columns: 72%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .looks::-webkit-scrollbar { display: none; }
+  .looks > * { scroll-snap-align: start; }
+  @media (min-width: 900px) { .looks { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; } }
+
+  .how h2 { margin-bottom: 28px; }
+  .steps { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 28px; }
+  .steps li { border-top: 1px solid var(--line); padding-top: 16px; }
+  .steps .display { color: var(--red); font-size: 2.4rem; }
+  .steps h3 { margin: 6px 0 8px; }
+  @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
+</style>

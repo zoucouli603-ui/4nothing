@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Page introuvable – 4NOTHING" description="Cette page n'existe pas. Retrouve la collection 4NOTHING dans le catalogue." noindex>
+  <section class="wrap section lost">
+    <p class="eyebrow">Erreur 404</p>
+    <h1>Pour rien.</h1>
+    <p class="muted">Cette page n'existe pas (ou plus).</p>
+    <a class="btn btn--red" href="/catalogue/">Voir le catalogue</a>
+  </section>
+</Layout>
+
+<style>
+  .lost { display: grid; gap: 16px; justify-items: start; min-height: 60svh; align-content: center; }
+</style>

@@ -1,0 +1,299 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { PRODUITS, CATEGORIES, urlProduit, type Produit } from '../../data/products';
+import { photo } from '../../data/images';
+import { formatPrix, SHOP } from '../../config';
+import { vendeurLd } from '../../data/seo';
+
+export function getStaticPaths() {
+  return PRODUITS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Produit };
+const cat = CATEGORIES.find((c) => c.id === p.categorie)!;
+const v0 = p.variantes[0];
+
+const variantes = await Promise.all(
+  p.variantes.map(async (v) => {
+    const photos = v.images.map(photo);
+    const thumb = await getImage({ src: photos[0].src, width: 160, format: 'webp' });
+    const og = await getImage({ src: photos[0].src, width: 1080, format: 'jpg' });
+    return { ...v, photos, thumb: thumb.src, og: og.src };
+  }),
+);
+
+const associes = PRODUITS.filter((x) => x.slug !== p.slug).slice(0, 4);
+const description = `${p.nom} 4NOTHING Bamako à ${formatPrix(p.prix)}${p.variantes.length > 1 ? `, ${p.variantes.length} couleurs` : ''}, ${p.categorie === 'claquettes' ? 'logo cœur FOR NOTHING' : 'logo FOR NOTHING brodé'}. Streetwear Mali, commande sur WhatsApp et livraison à ${SHOP.ville}.`;
+const url = new URL(`/produits/${p.slug}/`, Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.nom,
+    description: p.description,
+    brand: { '@type': 'Brand', name: '4NOTHING' },
+    image: variantes.map((v) => new URL(v.og, Astro.site).href),
+    color: p.variantes.map((v) => v.couleur).join(', '),
+    url,
+    offers: {
+      '@type': 'Offer',
+      price: p.prix,
+      priceCurrency: SHOP.devise,
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      url,
+      areaServed: { '@type': 'City', name: SHOP.ville },
+      seller: vendeurLd(),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Catalogue', item: new URL('/catalogue/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: p.nom, item: url },
+    ],
+  },
+];
+---
+
+<Layout title={`${p.nom} – 4NOTHING Bamako`} description={description} image={variantes[0].og} jsonLd={jsonLd}>
+  <nav class="wrap crumbs muted" aria-label="Fil d'Ariane">
+    <a href="/">Accueil</a> / <a href={`/catalogue/?cat=${cat.id}`}>{cat.nom}</a> / <span aria-current="page">{p.nom}</span>
+  </nav>
+
+  <div
+    class="wrap prod"
+    data-product
+    data-slug={p.slug}
+    data-nom={p.nom}
+    data-prix={p.prix}
+    data-libelle-taille={p.libelleTaille}
+    data-url={`/produits/${p.slug}/`}
+  >
+    <div class="gallery">
+      {variantes.map((v, vi) => (
+        <div class="gallery__track" data-gallery={v.id} hidden={vi !== 0}>
+          {v.photos.map((ph, i) => (
+            <div class:list={['media', 'gallery__item', { 'media--packshot': ph.packshot }]}>
+              <Picture
+                src={ph.src}
+                alt={ph.alt}
+                widths={[480, 720, 960]}
+                sizes="(min-width: 900px) 55vw, 100vw"
+                formats={['avif', 'webp']}
+                loading={vi === 0 && i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={vi === 0 && i === 0 ? 'high' : undefined}
+              />
+            </div>
+          ))}
+        </div>
+      ))}
+      <div class="dots" data-dots aria-hidden="true"></div>
+    </div>
+
+    <div class="info">
+      <h1 class="info__title">{p.nom}</h1>
+      <p class="price info__price">{formatPrix(p.prix)}</p>
+      <p class="info__desc">{p.description}</p>
+
+      <div class="opt">
+        <p class="opt__label">Couleur : <strong data-color-name>{v0.couleur}</strong></p>
+        <div class="colors" role="radiogroup" aria-label="Couleur">
+          {variantes.map((v, i) => (
+            <button
+              type="button"
+              role="radio"
+              class="color"
+              aria-checked={i === 0 ? 'true' : 'false'}
+              aria-label={v.couleur}
+              title={v.couleur}
+              data-variant={v.id}
+              data-couleur={v.couleur}
+              data-thumb={v.thumb}
+              style={`--c:${v.hex}`}
+            ></button>
+          ))}
+        </div>
+      </div>
+
+      <div class="opt">
+        <p class="opt__label" id="taille-label">{p.libelleTaille} : <strong data-size-name>à choisir</strong></p>
+        <div class="sizes" role="radiogroup" aria-labelledby="taille-label">
+          {p.tailles.map((t) => (
+            <button type="button" role="radio" class="size" aria-checked="false" data-size={t}>{t}</button>
+          ))}
+        </div>
+        {p.categorie !== 'claquettes' && (
+          <details class="guide">
+            <summary>Guide des tailles</summary>
+            <p class="muted">Coupe ample. Entre deux tailles ? Prends ta taille habituelle pour un tombé oversize, une taille en dessous pour plus ajusté. Un doute : demande-nous sur WhatsApp avec ta taille et ton poids.</p>
+          </details>
+        )}
+      </div>
+
+      <div class="buy">
+        <div class="qty" role="group" aria-label="Quantité">
+          <button type="button" data-q="-1" aria-label="Retirer un">−</button>
+          <output data-qty>1</output>
+          <button type="button" data-q="1" aria-label="Ajouter un">+</button>
+        </div>
+        <button type="button" class="btn btn--block" data-add disabled>Choisis ta {p.libelleTaille.toLowerCase()}</button>
+      </div>
+      <a class="btn btn--red btn--block" data-direct href="#" target="_blank" rel="noopener" aria-disabled="true">Commander direct sur WhatsApp</a>
+      <p class="hint muted" data-hint>Sélectionne une {p.libelleTaille.toLowerCase()} pour commander.</p>
+
+      <ul class="details">
+        {p.details.map((d) => <li>{d}</li>)}
+        <li>Livraison à {SHOP.ville} — on fixe les détails sur WhatsApp</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="wrap section">
+    <h2 class="rel__title">À porter avec</h2>
+    <div class="rel">
+      {associes.map((x) => <ProductCard produit={x} variante={x.variantes[0]} />)}
+    </div>
+    <p class="rel__more"><a class="link-arrow" href="/catalogue/">Tout le catalogue</a></p>
+  </section>
+</Layout>
+
+<style>
+  .crumbs { font-size: 0.8rem; padding-top: 16px; padding-bottom: 12px; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--text); }
+  .prod { display: grid; gap: 24px; padding-inline: 0; }
+  .info { padding-inline: var(--gutter); }
+  @media (min-width: 900px) {
+    .prod { grid-template-columns: 1.25fr 1fr; gap: 48px; padding-inline: var(--gutter); align-items: start; }
+    .info { padding-inline: 0; position: sticky; top: calc(var(--header-h) + 24px); }
+  }
+
+  .gallery { position: relative; }
+  .gallery__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .gallery__track::-webkit-scrollbar { display: none; }
+  .gallery__track[hidden] { display: none; }
+  .gallery__item { flex: 0 0 100%; scroll-snap-align: start; }
+  .dots { display: flex; justify-content: center; gap: 6px; padding-top: 12px; }
+  .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  .dots span.on { background: var(--text); }
+  @media (min-width: 900px) {
+    .gallery__track { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: visible; }
+    .gallery__item:first-child { grid-column: 1 / -1; }
+    .gallery__track > .gallery__item:only-child { grid-column: 1 / -1; }
+    .dots { display: none; }
+  }
+
+  .info__title { font-size: clamp(2.2rem, 9vw, 3.6rem); }
+  .info__price { font-size: 1.4rem; margin-top: 10px; }
+  .info__desc { margin-top: 16px; color: var(--muted); max-width: 52ch; }
+  .opt { margin-top: 24px; }
+  .opt__label { font-size: 0.85rem; margin-bottom: 10px; color: var(--muted); }
+  .opt__label strong { color: var(--text); font-weight: 600; }
+  .colors { display: flex; flex-wrap: wrap; gap: 10px; }
+  .color { width: 44px; height: 44px; border-radius: 50%; background: var(--c); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--line); }
+  .color[aria-checked='true'] { box-shadow: 0 0 0 2px var(--text); }
+  .sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+  .size { min-height: 48px; background: none; border: 1px solid var(--line); border-radius: 2px; font-weight: 600; }
+  .size:hover { border-color: var(--text); }
+  .size[aria-checked='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .sizes.shake { animation: shake 0.3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .guide { margin-top: 12px; font-size: 0.85rem; }
+  .guide summary { cursor: pointer; text-decoration: underline; color: var(--muted); padding: 6px 0; }
+  .guide p { margin-top: 6px; }
+  .buy { display: flex; gap: 10px; margin-top: 28px; margin-bottom: 10px; }
+  .buy .qty { flex: none; height: 52px; }
+  .buy .qty button { height: 50px; }
+  .hint { font-size: 0.8rem; margin-top: 10px; }
+  .details { margin: 24px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); list-style: none; display: grid; gap: 8px; font-size: 0.9rem; }
+  .details li::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--red); margin-right: 10px; vertical-align: middle; }
+
+  .rel__title { margin-bottom: 24px; }
+  .rel { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 12px; }
+  @media (min-width: 900px) { .rel { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+  .rel__more { margin-top: 28px; }
+</style>
+
+<script>
+  import { lienWhatsApp, formatPrix } from '../../config';
+  import { messageCommande, type LignePanier } from '../../scripts/cart';
+
+  const root = document.querySelector<HTMLElement>('[data-product]')!;
+  const d = root.dataset;
+  const couleurs = [...root.querySelectorAll<HTMLButtonElement>('[data-variant]')];
+  const tailles = [...root.querySelectorAll<HTMLButtonElement>('[data-size]')];
+  const add = root.querySelector<HTMLButtonElement>('[data-add]')!;
+  const direct = root.querySelector<HTMLAnchorElement>('[data-direct]')!;
+  const qteEl = root.querySelector<HTMLOutputElement>('[data-qty]')!;
+  const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+  const dots = root.querySelector<HTMLElement>('[data-dots]')!;
+  const libelle = d.libelleTaille!;
+
+  let variante = couleurs[0];
+  let taille = '';
+  let qte = 1;
+
+  function piste() {
+    return root.querySelector<HTMLElement>(`[data-gallery="${variante.dataset.variant}"]`)!;
+  }
+  function majDots() {
+    const p = piste();
+    const n = p.children.length;
+    dots.replaceChildren(...Array.from({ length: n > 1 ? n : 0 }, () => document.createElement('span')));
+    const i = Math.round(p.scrollLeft / (p.clientWidth || 1));
+    dots.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
+  }
+
+  function ligne(): LignePanier {
+    return {
+      slug: d.slug!, nom: d.nom!, couleur: variante.dataset.couleur!, taille, libelleTaille: libelle,
+      prix: Number(d.prix), qte, image: variante.dataset.thumb!, url: `${d.url}?couleur=${variante.dataset.variant}`,
+    };
+  }
+
+  function maj() {
+    couleurs.forEach((b) => b.setAttribute('aria-checked', String(b === variante)));
+    root.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => (g.hidden = g.dataset.gallery !== variante.dataset.variant));
+    root.querySelector('[data-color-name]')!.textContent = variante.dataset.couleur!;
+    tailles.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.size === taille)));
+    root.querySelector('[data-size-name]')!.textContent = taille || 'à choisir';
+    qteEl.textContent = String(qte);
+    add.disabled = !taille;
+    add.textContent = taille ? `Ajouter au panier · ${formatPrix(Number(d.prix) * qte)}` : `Choisis ta ${libelle.toLowerCase()}`;
+    hint.hidden = !!taille;
+    if (taille) {
+      direct.removeAttribute('aria-disabled');
+      direct.href = lienWhatsApp(messageCommande([ligne()]));
+    } else {
+      direct.setAttribute('aria-disabled', 'true');
+      direct.href = '#';
+    }
+    majDots();
+  }
+
+  couleurs.forEach((b) => b.addEventListener('click', () => {
+    variante = b;
+    if (couleurs.length > 1) history.replaceState(null, '', `?couleur=${b.dataset.variant}`);
+    maj();
+  }));
+  tailles.forEach((b) => b.addEventListener('click', () => { taille = b.dataset.size!; maj(); }));
+  root.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
+    b.addEventListener('click', () => { qte = Math.max(1, Math.min(20, qte + Number(b.dataset.q))); maj(); }),
+  );
+  add.addEventListener('click', () => {
+    if (!taille) return;
+    window.dispatchEvent(new CustomEvent('cart:add', { detail: ligne() }));
+    qte = 1;
+    maj();
+  });
+  root.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => g.addEventListener('scroll', majDots, { passive: true }));
+
+  const demande = new URLSearchParams(location.search).get('couleur');
+  variante = couleurs.find((b) => b.dataset.variant === demande) ?? couleurs[0];
+  maj();
+</script>

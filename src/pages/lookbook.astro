@@ -1,0 +1,85 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { LOOKBOOK } from '../data/lookbook';
+import { photo } from '../data/images';
+import { produit, urlProduit } from '../data/products';
+---
+
+<Layout
+  title="Lookbook streetwear Mali – 4NOTHING Bamako"
+  description="Le lookbook 4NOTHING Bamako : le streetwear Mali FOR NOTHING porté en quad, devant les graffitis, en intérieur et au bord de l’eau. Shop the look."
+>
+  <section class="wrap head">
+    <p class="eyebrow">Shooting FOR NOTHING</p>
+    <h1>Lookbook</h1>
+    <nav class="toc" aria-label="Chapitres">
+      {LOOKBOOK.map((c, i) => <a href={`#${c.id}`}><span class="muted">0{i + 1}</span> {c.titre}</a>)}
+    </nav>
+  </section>
+
+  {LOOKBOOK.map((c, ci) => (
+    <section class="wrap chap" id={c.id} aria-labelledby={`t-${c.id}`}>
+      <div class="chap__head">
+        <span class="display chap__num">0{ci + 1}</span>
+        <div>
+          <h2 id={`t-${c.id}`}>{c.titre}</h2>
+          <p class="muted">{c.texte}</p>
+        </div>
+      </div>
+      <div class="mosaic">
+        {c.looks.map((l, i) => {
+          const ph = photo(l.image);
+          const liens = l.portes.map((x) => {
+            const p = produit(x.slug);
+            const v = p.variantes.find((y) => y.id === x.variante)!;
+            return { href: urlProduit(p, v), label: p.variantes.length > 1 ? `${p.nom} ${v.couleur.toLowerCase()}` : p.nom };
+          });
+          return (
+            <figure class:list={['look', { 'look--big': i === 0 }]}>
+              <div class="media">
+                <Picture src={ph.src} alt={ph.alt} widths={[480, 720, 854]} sizes={i === 0 ? '(min-width: 900px) 50vw, 100vw' : '(min-width: 900px) 25vw, 50vw'} formats={['avif', 'webp']} loading={ci === 0 && i === 0 ? 'eager' : 'lazy'} />
+              </div>
+              {liens.length > 0 && (
+                <figcaption class="look__shop">
+                  {liens.map((x) => <a href={x.href}>{x.label}</a>)}
+                </figcaption>
+              )}
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+
+  <section class="wrap section end">
+    <h2>Tu as repéré une pièce ?</h2>
+    <a class="btn btn--red" href="/catalogue/">Aller au catalogue</a>
+  </section>
+</Layout>
+
+<style>
+  .head { padding-top: 32px; padding-bottom: 8px; }
+  .head h1 { margin-top: 10px; }
+  .toc { display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap; }
+  .toc a { text-decoration: none; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; padding: 10px 0; }
+  .toc a:hover { color: var(--red); }
+  .chap { padding-top: 48px; }
+  .chap__head { display: flex; gap: 16px; align-items: baseline; margin-bottom: 20px; }
+  .chap__num { color: var(--red); font-size: 2.4rem; }
+  .chap__head p { margin-top: 6px; }
+  .mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .look { margin: 0; }
+  .look--big { grid-column: 1 / -1; }
+  .look--big .media { aspect-ratio: 4 / 5; }
+  @media (min-width: 900px) {
+    .mosaic { grid-template-columns: 2fr 1fr 1fr; grid-auto-rows: auto; }
+    .look--big { grid-column: 1; grid-row: span 2; }
+    .look--big .media { aspect-ratio: auto; height: 100%; }
+  }
+  .look__shop { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0 4px; font-size: 0.8rem; }
+  .look__shop a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .look__shop a:hover { color: var(--text); border-color: var(--red); }
+  .look__shop a::before { content: '→ '; color: var(--red); }
+  .end { display: grid; gap: 20px; justify-items: start; }
+</style>

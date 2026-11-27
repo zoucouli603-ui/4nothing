@@ -1,0 +1,43 @@
+---
+import { Picture } from 'astro:assets';
+import { formatPrix } from '../config';
+import { photo } from '../data/images';
+import { urlProduit, type Produit, type Variante } from '../data/products';
+
+interface Props { produit: Produit; variante: Variante; eager?: boolean }
+const { produit: p, variante: v, eager = false } = Astro.props;
+const img = photo(v.images[0]);
+const img2 = v.images[1] ? photo(v.images[1]) : null;
+const nomComplet = p.variantes.length > 1 ? `${p.nom} — ${v.couleur}` : p.nom;
+---
+
+<article class="card" data-cat={p.categorie} data-couleur={v.id} data-prix={p.prix}>
+  <a href={urlProduit(p, v)} class="card__link">
+    <div class:list={['media', { 'media--packshot': img.packshot }]}>
+      <Picture src={img.src} alt={img.alt} widths={[320, 480, 640]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" formats={['avif', 'webp']} loading={eager ? 'eager' : 'lazy'} />
+      {img2 && (
+        <div class:list={['card__alt', 'media', { 'media--packshot': img2.packshot }]} aria-hidden="true">
+          <Picture src={img2.src} alt="" widths={[320, 480, 640]} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" formats={['avif', 'webp']} loading="lazy" />
+        </div>
+      )}
+      {p.nouveau && <span class="card__tag">Nouveau</span>}
+    </div>
+    <div class="card__info">
+      <h3 class="card__name">{nomComplet}</h3>
+      <p class="price">{formatPrix(p.prix)}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .card__link { display: block; text-decoration: none; }
+  .card__alt { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s; }
+  @media (hover: hover) { .card__link:hover .card__alt { opacity: 1; } }
+  .card__tag { position: absolute; top: 10px; left: 10px; background: var(--red); color: #fff; font: 600 0.65rem/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 8px; }
+  .card__info { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0 4px; align-items: baseline; }
+  .card__name { font-family: var(--font-body); font-weight: 600; text-transform: none; font-size: 0.92rem; line-height: 1.3; letter-spacing: 0; }
+  .card .price { font-size: 0.92rem; }
+  @media (max-width: 479px) {
+    .card__info { flex-direction: column; gap: 2px; }
+  }
+</style>

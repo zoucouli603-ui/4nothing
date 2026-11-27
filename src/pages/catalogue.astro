@@ -1,0 +1,160 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { CATEGORIES, COULEURS, cartesCatalogue } from '../data/products';
+import { formatPrix, SHOP } from '../config';
+
+const cartes = cartesCatalogue();
+const prix = [...new Set(cartes.map((c) => c.produit.prix))].sort((a, b) => a - b);
+---
+
+<Layout
+  title="Catalogue streetwear Mali – 4NOTHING Bamako"
+  description={`Tout le streetwear Mali de 4NOTHING Bamako : T-shirts brodés, polo shirts, joggings, pent coats et claquettes, de ${formatPrix(prix[0])} à ${formatPrix(prix.at(-1)!)}. Commande WhatsApp.`}
+>
+  <section class="wrap head">
+    <p class="eyebrow">Collection FOR NOTHING</p>
+    <h1>Catalogue</h1>
+  </section>
+
+  <div class="wrap">
+    <div class="bar">
+      <div class="chips" role="group" aria-label="Catégorie">
+        <button type="button" class="chip" data-filter="cat" data-value="" aria-pressed="true">Tout</button>
+        {CATEGORIES.map((c) => (
+          <button type="button" class="chip" data-filter="cat" data-value={c.id} aria-pressed="false">{c.nom}</button>
+        ))}
+      </div>
+      <button type="button" class="more" data-open-filters aria-expanded="false" aria-controls="filtres">
+        Filtres <span data-filter-count></span>
+      </button>
+    </div>
+
+    <div class="panel" id="filtres" hidden>
+      <fieldset>
+        <legend class="eyebrow">Couleur</legend>
+        <div class="swatches">
+          {COULEURS.map((c) => (
+            <button type="button" class="swatch" data-filter="couleur" data-value={c.id} aria-pressed="false">
+              <span class="swatch__dot" style={`background:${c.hex}`}></span>{c.couleur}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="eyebrow">Prix</legend>
+        <div class="chips chips--wrap">
+          <button type="button" class="chip" data-filter="prix" data-value="" aria-pressed="true">Tous</button>
+          {prix.map((p) => (
+            <button type="button" class="chip" data-filter="prix" data-value={String(p)} aria-pressed="false">{formatPrix(p)}</button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="eyebrow">Trier</legend>
+        <div class="chips chips--wrap">
+          <button type="button" class="chip" data-filter="tri" data-value="" aria-pressed="true">Par défaut</button>
+          <button type="button" class="chip" data-filter="tri" data-value="prix-asc" aria-pressed="false">Prix croissant</button>
+          <button type="button" class="chip" data-filter="tri" data-value="prix-desc" aria-pressed="false">Prix décroissant</button>
+        </div>
+      </fieldset>
+      <button type="button" class="reset" data-reset>Tout effacer</button>
+    </div>
+
+    <p class="count muted" aria-live="polite"><span data-count>{cartes.length}</span> articles</p>
+
+    <div class="grid" data-grid>
+      {cartes.map((c, i) => <ProductCard produit={c.produit} variante={c.variante} eager={i < 4} />)}
+    </div>
+    <p class="none muted" data-none hidden>Rien ne correspond. <button type="button" data-reset>Effacer les filtres</button></p>
+  </div>
+</Layout>
+
+<style>
+  .head { padding-top: 32px; padding-bottom: 20px; }
+  .head h1 { margin-top: 10px; }
+  .bar { display: flex; gap: 10px; align-items: center; position: sticky; top: calc(var(--header-h) + 44px); z-index: 20; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 768px) { .bar { top: var(--header-h); } }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips--wrap { flex-wrap: wrap; overflow: visible; }
+  .chip, .more, .swatch { flex: none; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); background: none; border-radius: 999px; font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+  .chip:hover, .swatch:hover, .more:hover { border-color: var(--text); }
+  .chip[aria-pressed='true'], .swatch[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .more { border-radius: 2px; }
+  .more span:not(:empty) { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 4px; background: var(--red); color: #fff; font-size: 0.75rem; border-radius: 999px; }
+  .panel { padding: 20px 0; border-bottom: 1px solid var(--line); display: grid; gap: 20px; }
+  .panel[hidden] { display: none; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { margin-bottom: 10px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch { display: inline-flex; align-items: center; gap: 8px; padding-left: 8px; }
+  .swatch__dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3); }
+  .reset, .none button { justify-self: start; background: none; border: 0; padding: 8px 0; text-decoration: underline; color: var(--muted); }
+  .count { padding: 16px 0; font-size: 0.85rem; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 12px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 32px 20px; } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  .none { padding: 40px 0; }
+</style>
+
+<script>
+  type Etat = { cat: string; couleur: string; prix: string; tri: string };
+  const cles: (keyof Etat)[] = ['cat', 'couleur', 'prix', 'tri'];
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!;
+  const cartes = [...grid.querySelectorAll<HTMLElement>('.card')];
+  const ordreInitial = new Map(cartes.map((c, i) => [c, i]));
+  const panel = document.getElementById('filtres')!;
+  const btnPanel = document.querySelector<HTMLButtonElement>('[data-open-filters]')!;
+
+  const params = new URLSearchParams(location.search);
+  const etat: Etat = { cat: '', couleur: '', prix: '', tri: '' };
+  for (const k of cles) etat[k] = params.get(k) ?? '';
+
+  function appliquer() {
+    let visibles = 0;
+    for (const c of cartes) {
+      const ok =
+        (!etat.cat || c.dataset.cat === etat.cat) &&
+        (!etat.couleur || c.dataset.couleur === etat.couleur) &&
+        (!etat.prix || c.dataset.prix === etat.prix);
+      c.hidden = !ok;
+      if (ok) visibles++;
+    }
+    const tri = [...cartes].sort((a, b) => {
+      if (etat.tri === 'prix-asc') return Number(a.dataset.prix) - Number(b.dataset.prix) || ordreInitial.get(a)! - ordreInitial.get(b)!;
+      if (etat.tri === 'prix-desc') return Number(b.dataset.prix) - Number(a.dataset.prix) || ordreInitial.get(a)! - ordreInitial.get(b)!;
+      return ordreInitial.get(a)! - ordreInitial.get(b)!;
+    });
+    grid.append(...tri);
+    document.querySelector('[data-count]')!.textContent = String(visibles);
+    document.querySelector<HTMLElement>('[data-none]')!.hidden = visibles > 0;
+    document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(etat[b.dataset.filter as keyof Etat] === b.dataset.value));
+    });
+    const n = [etat.couleur, etat.prix, etat.tri].filter(Boolean).length;
+    document.querySelector('[data-filter-count]')!.textContent = n ? String(n) : '';
+    const q = new URLSearchParams();
+    for (const k of cles) if (etat[k]) q.set(k, etat[k]);
+    history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter], [data-reset], [data-open-filters]');
+    if (!t) return;
+    if (t.matches('[data-open-filters]')) {
+      panel.hidden = !panel.hidden;
+      btnPanel.setAttribute('aria-expanded', String(!panel.hidden));
+      return;
+    }
+    if (t.matches('[data-reset]')) for (const k of cles) etat[k] = '';
+    else {
+      const k = t.dataset.filter as keyof Etat;
+      etat[k] = etat[k] === t.dataset.value && k !== 'cat' ? '' : t.dataset.value!;
+    }
+    appliquer();
+  });
+
+  if (etat.couleur || etat.prix || etat.tri) { panel.hidden = false; btnPanel.setAttribute('aria-expanded', 'true'); }
+  appliquer();
+</script>
