@@ -74,4 +74,4 @@ Pas de paiement en ligne : le client remplit un panier, puis **la commande part 
 
 ## Déploiement
 
-Vercel, site statique (`vercel.json`, Node 24.x). Domaine principal `https://www.4nothing.com`, `4nothing.com` redirige vers www. Procédure complète : `DEPLOIEMENT.md`.
+Vercel, site statique (`vercel.json`, Node 24.x). Domaine principal `https://www.4nothingml.com`, `4nothingml.com` redirige vers www. Procédure complète : `DEPLOIEMENT.md`.

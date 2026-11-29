@@ -7,8 +7,8 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "4nothing.com" }],
-      "destination": "https://www.4nothing.com/:path*",
+      "has": [{ "type": "host", "value": "4nothingml.com" }],
+      "destination": "https://www.4nothingml.com/:path*",
       "permanent": true
     }
   ],

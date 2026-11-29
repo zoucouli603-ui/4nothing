@@ -8,7 +8,7 @@ export const SHOP = {
   devise: 'XOF',
   whatsappAffiche: '+223 70 15 56 15',
   whatsapp: '22370155615', // format wa.me : indicatif + numéro, sans + ni espaces
-  site: 'https://www.4nothing.com',
+  site: 'https://www.4nothingml.com',
   instagram: 'https://www.instagram.com/4nothing.ml',
   instagramHandle: '@4nothing.ml',
   email: 'waguecheck@yahoo.fr',

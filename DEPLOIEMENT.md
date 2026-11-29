@@ -1,7 +1,7 @@
 # Déployer 4NOTHING sur Vercel
 
 Le site est **100 % statique** (Astro → dossier `dist/`). Aucune variable d'environnement, aucun backend.
-Configuration déjà prête : `vercel.json` (framework Astro, `dist/`, slash final, redirection `4nothing.com` → `www.4nothing.com`, cache des images), `astro.config.mjs` (`site: https://www.4nothing.com`), `package.json` (Node 24.x).
+Configuration déjà prête : `vercel.json` (framework Astro, `dist/`, slash final, redirection `4nothingml.com` → `www.4nothingml.com`, cache des images), `astro.config.mjs` (`site: https://www.4nothingml.com`), `package.json` (Node 24.x).
 
 ## 0. Vérifier avant chaque mise en ligne
 
@@ -75,12 +75,12 @@ Pour les mises à jour : relancer `vercel --prod` depuis le dossier.
 
 ---
 
-## Relier `www.4nothing.com` et `4nothing.com`
+## Relier `www.4nothingml.com` et `4nothingml.com`
 
 1. Vercel → projet **4nothing** → **Settings → Domains**.
-2. Ajoute **`www.4nothing.com`** (domaine principal).
-3. Ajoute **`4nothing.com`** et choisis **Redirect to www.4nothing.com** (308). `vercel.json` fait aussi cette redirection, en secours.
-4. Chez ton registrar (là où tu as acheté 4nothing.com), crée les enregistrements DNS **exactement comme Vercel les affiche** dans l'écran Domains. En général :
+2. Ajoute **`www.4nothingml.com`** (domaine principal).
+3. Ajoute **`4nothingml.com`** et choisis **Redirect to www.4nothingml.com** (308). `vercel.json` fait aussi cette redirection, en secours.
+4. Chez ton registrar (là où tu as acheté 4nothingml.com), crée les enregistrements DNS **exactement comme Vercel les affiche** dans l'écran Domains. En général :
 
    | Type  | Nom / Hôte | Valeur |
    |-------|------------|--------|
@@ -93,8 +93,8 @@ Pour les mises à jour : relancer `vercel --prod` depuis le dossier.
 
 ## Après la mise en ligne
 
-- Ouvre `https://www.4nothing.com`, `https://4nothing.com` (doit rediriger vers www), une fiche produit et `https://www.4nothing.com/sitemap.xml`.
-- Teste l'aperçu de lien : colle `https://www.4nothing.com` dans une conversation WhatsApp.
+- Ouvre `https://www.4nothingml.com`, `https://4nothingml.com` (doit rediriger vers www), une fiche produit et `https://www.4nothingml.com/sitemap.xml`.
+- Teste l'aperçu de lien : colle `https://www.4nothingml.com` dans une conversation WhatsApp.
 - Teste les données produit dans le **Test des résultats enrichis** de Google (search.google.com/test/rich-results) avec une fiche produit.
-- **Google Search Console** : ajoute la propriété de domaine `4nothing.com` (vérification par un enregistrement TXT DNS), puis **Sitemaps** → envoie `https://www.4nothing.com/sitemap.xml`.
-- Mets le lien `https://www.4nothing.com` dans la bio Instagram @4nothing.ml.
+- **Google Search Console** : ajoute la propriété de domaine `4nothingml.com` (vérification par un enregistrement TXT DNS), puis **Sitemaps** → envoie `https://www.4nothingml.com/sitemap.xml`.
+- Mets le lien `https://www.4nothingml.com` dans la bio Instagram @4nothing.ml.
