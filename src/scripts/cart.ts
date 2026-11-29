@@ -144,10 +144,44 @@ function majCapture() {
   }
 }
 
-preuveInput?.addEventListener('change', () => {
+// Validation stricte : liste blanche de types MIME, taille max, et signature binaire
+// (le type déclaré vient de l'extension et peut mentir : on lit les premiers octets).
+const PREUVE_MAX_OCTETS = 8 * 1024 * 1024; // 8 Mo
+const PREUVE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'] as const;
+type TypePreuve = (typeof PREUVE_TYPES)[number];
+
+async function typeReel(f: File): Promise<TypePreuve | null> {
+  const b = new Uint8Array(await f.slice(0, 12).arrayBuffer());
+  const ascii = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b[0] === 0x89 && ascii(1, 4) === 'PNG' && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a) return 'image/png';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp';
+  if (ascii(4, 8) === 'ftyp') {
+    const marque = ascii(8, 12);
+    if (['heic', 'heix', 'hevc', 'hevx'].includes(marque)) return 'image/heic';
+    if (['mif1', 'msf1', 'heim', 'heis'].includes(marque)) return 'image/heif';
+  }
+  return null;
+}
+
+async function validerPreuve(f: File): Promise<string | null> {
+  if (f.size === 0) return 'Ce fichier est vide.';
+  if (f.size > PREUVE_MAX_OCTETS) return 'Image trop lourde (8 Mo maximum).';
+  const declare = f.type.toLowerCase();
+  if (!(PREUVE_TYPES as readonly string[]).includes(declare)) return 'Format non accepté : JPEG, PNG, WebP ou HEIC.';
+  const reel = await typeReel(f).catch(() => null);
+  if (!reel) return 'Ce fichier n’est pas une image valide.';
+  // HEIC/HEIF partagent le même conteneur : on les traite comme une seule famille.
+  const famille = (t: string) => (t === 'image/heif' ? 'image/heic' : t);
+  if (famille(reel) !== famille(declare)) return 'Le contenu du fichier ne correspond pas à son format.';
+  return null;
+}
+
+preuveInput?.addEventListener('change', async () => {
   const f = preuveInput.files?.[0];
   if (!f) return;
-  if (!f.type.startsWith('image/')) { notifier('Choisis une image (capture d’écran)'); preuveInput.value = ''; return; }
+  const erreur = await validerPreuve(f);
+  if (erreur) { notifier(erreur); preuveInput.value = ''; return; }
   if (captureUrl) URL.revokeObjectURL(captureUrl);
   capture = f;
   captureUrl = URL.createObjectURL(f);
