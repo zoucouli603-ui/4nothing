@@ -30,6 +30,8 @@ for (const f of pages(DIST)) {
   if (!/property="og:image"/.test(h)) ko(url, 'og:image manquant');
   if (!/<html lang="fr"/.test(h)) ko(url, 'lang="fr" manquant');
   if (/<img(?![^>]*\balt\b)[^>]*>/.test(h)) ko(url, 'image sans attribut alt');
+  // La CSP de vercel.json (script-src 'self') bloque tout script exécutable écrit dans la page
+  if (/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>/.test(h)) ko(url, 'script inline : bloqué par la CSP en production');
   if (!is404 && !/4NOTHING Bamako/i.test(titre + ' ' + desc)) ko(url, 'ni title ni description ne contient « 4NOTHING Bamako »');
   if (!is404 && !/streetwear Mali/i.test(titre + ' ' + desc)) ko(url, 'ni title ni description ne contient « streetwear Mali »');
 

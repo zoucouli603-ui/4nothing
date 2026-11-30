@@ -54,6 +54,8 @@ const ALT: Record<string, string> = {
   'quad-femme-polo-blanc': 'Femme en polo shirt blanc et jogging noir 4NOTHING devant un quad',
   'quad-dos-loyalty': 'Homme de dos sur un quad, haut noir imprimé « Loyalty is an action »',
   'duo-loyalty-polo-blanc': 'Duo : haut noir imprimé « Loyalty is an action » et polo shirt blanc 4NOTHING',
+  'polo-noir-femme-nuit': 'Femme en polo shirt noir 4NOTHING et casquette FOR NOTHING verte, de nuit au bord d’une piscine',
+  'polo-noir-portrait-soleil': 'Homme en polo shirt noir 4NOTHING ouvert et casquette brodée, en plein soleil contre un mur blanc',
   logo: 'Logo 4NOTHING : cœur rouge avec dollar et lettrage FOR NOTHING',
 };
 

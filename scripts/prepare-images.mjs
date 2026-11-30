@@ -8,6 +8,7 @@ const SRC = 'assets/produits';
 const OUT = 'src/assets/img';
 const wa = (t) => `WhatsApp Image 2026-11-27 at 1.12.${t}.jpeg`;
 const wa2 = (t) => `WhatsApp Image 2026-11-27 at ${t}.jpeg`;
+const wa3 = (t) => `WhatsApp Image 2026-11-30 at ${t}.jpeg`;
 
 const map = {
   // Packshots
@@ -58,6 +59,9 @@ const map = {
   [wa2('3.01.04 PM (1)')]: 'quad-femme-polo-blanc.jpg',
   [wa2('3.01.04 PM (2)')]: 'quad-dos-loyalty.jpg',
   [wa2('3.01.04 PM')]: 'duo-loyalty-polo-blanc.jpg',
+  // Shooting 3 (ajouts du 30/11)
+  [wa3('6.25.21 PM')]: 'polo-noir-femme-nuit.jpg',
+  [wa3('6.25.22 PM')]: 'polo-noir-portrait-soleil.jpg',
   // Non utilisés (doublons) : 11 PM (3) = 09 PM (2), 16 PM (4) = 16 PM (3), 14 PM ≈ 14 PM (1)
 };
 

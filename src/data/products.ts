@@ -63,7 +63,7 @@ export const PRODUITS: Produit[] = [
       'Chemise-veste légère à pressions, col classique et poches passepoilées. Le logo FOR NOTHING brodé côté cœur. Se porte ouverte sur un T-shirt ou fermée.',
     details: ['Fermeture à pressions', 'Poignets élastiqués', 'Logo brodé poitrine'],
     variantes: [
-      { id: 'noir', couleur: 'Noir', hex: '#111111', images: ['polo-noir-packshot', 'quad-polo-noir-assis', 'graffiti-duo-noir-buste-hd', 'quad-polo-noir-jogging', 'graffiti-polo-noir-dos', 'graffiti-duo-noir-pied'] },
+      { id: 'noir', couleur: 'Noir', hex: '#111111', images: ['polo-noir-packshot', 'polo-noir-femme-nuit', 'quad-polo-noir-assis', 'polo-noir-portrait-soleil', 'quad-polo-noir-jogging', 'graffiti-polo-noir-dos', 'graffiti-duo-noir-pied'] },
       { id: 'blanc', couleur: 'Blanc', hex: '#F4F4F2', images: ['quad-femme-polo-blanc', 'duo-loyalty-polo-blanc', 'portrait-femme-polo-blanc'] },
     ],
   },
