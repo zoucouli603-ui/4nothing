@@ -18,7 +18,7 @@ Pas de paiement en ligne : le client remplit un panier, puis **la commande part 
 - `src/data/products.ts` — produits et variantes de couleur ; `src/data/images.ts` — textes `alt` ; `src/data/lookbook.ts` — chapitres du lookbook
 - `src/scripts/cart.ts` — panier (`localStorage`) et message WhatsApp
 - `src/layouts/Layout.astro` — en-tête, pied de page, tiroir panier, balises SEO
-- Articles vus en shooting mais **pas encore en vente** (pas de prix) : quart-zip crème, sweat noir, sac clouté, ensemble gris chiné, casquettes brodées, haut noir imprimé « Loyalty is an action », claquettes noires.
+- Articles vus en shooting mais **pas encore en vente** (pas de prix) : quart-zip crème, sweat noir, sac clouté, ensemble gris chiné, casquettes brodées, haut noir imprimé « Loyalty is an action ».
 - Contact : Instagram [@4nothing.ml](https://www.instagram.com/4nothing.ml), e-mail waguecheck@yahoo.fr, boutique ACI 2000, Rue 286 / Rue 311, Bamako (carte : `src/components/StoreMap.astro`, adresse dans `src/config.ts`).
 - Slogan : « FUFALAKI TO THE WORLD » / « FROM MALI TO THE WORLD » (hero de l'accueil, animation désactivée si `prefers-reduced-motion`).
 - Preuve de paiement : WhatsApp ne permet pas de joindre une image via un lien `wa.me`. Le panier affiche un aperçu, ajoute une mention dans le message, et propose le partage natif (image + texte) quand le téléphone le permet.

@@ -62,6 +62,7 @@ const map = {
   // Shooting 3 (ajouts du 30/11)
   [wa3('6.25.21 PM')]: 'polo-noir-femme-nuit.jpg',
   [wa3('6.25.22 PM')]: 'polo-noir-portrait-soleil.jpg',
+  [wa3('11.03.19 PM')]: 'claquettes-noires-dessus.jpg',
   // Non utilisés (doublons) : 11 PM (3) = 09 PM (2), 16 PM (4) = 16 PM (3), 14 PM ≈ 14 PM (1)
 };
 

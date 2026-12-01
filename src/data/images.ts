@@ -15,6 +15,7 @@ const ALT: Record<string, string> = {
   'tee-vert-packshot': 'T-shirt vert bouteille 4NOTHING, logo jaune et cœur rouge',
   'claquettes-cote': 'Claquettes 4NOTHING blanches et noires, logo cœur sur la bride',
   'claquettes-dessus': 'Claquettes 4NOTHING vues de dessus, semelle noire marquée 4NOTHING',
+  'claquettes-noires-dessus': 'Claquettes noires 4NOTHING vues de dessus, logo cœur rouge FOR NOTHING sur la bride',
   'jogging-noir-packshot': 'Jogging noir 4NOTHING à bandes blanches, logo brodé sur la cuisse',
   'polo-noir-packshot': 'Polo shirt noir 4NOTHING à pressions, logo brodé sur la poitrine',
   'pent-coat-long-beige-packshot': 'Pent coat long beige 4NOTHING : veste zippée et pantalon, logo brodé',

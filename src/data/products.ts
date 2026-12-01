@@ -112,9 +112,12 @@ export const PRODUITS: Produit[] = [
     prix: 25000,
     tailles: POINTURES_CLAQUETTES,
     libelleTaille: 'Pointure',
-    description: 'Claquettes à bride blanche imprimée du logo cœur, semelle noire moulée marquée 4NOTHING.',
+    description: 'Claquettes à bride imprimée du logo cœur FOR NOTHING, semelle noire moulée marquée 4NOTHING. En blanc / noir ou tout noir.',
     details: ['Bride logo FOR NOTHING', 'Semelle confort moulée', 'Pointures 40 à 45'],
-    variantes: [{ id: 'blanc-noir', couleur: 'Blanc / noir', hex: '#F4F4F2', images: ['claquettes-dessus', 'claquettes-cote'] }],
+    variantes: [
+      { id: 'blanc-noir', couleur: 'Blanc / noir', hex: '#F4F4F2', images: ['claquettes-dessus', 'claquettes-cote'] },
+      { id: 'noir', couleur: 'Noir', hex: '#111111', images: ['claquettes-noires-dessus'] },
+    ],
   },
 ];
 
